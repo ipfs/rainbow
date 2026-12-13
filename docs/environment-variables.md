@@ -7,6 +7,7 @@
   - [`RAINBOW_SUBDOMAIN_GATEWAY_DOMAINS`](#rainbow_subdomain_gateway_domains)
   - [`RAINBOW_TRUSTLESS_GATEWAY_DOMAINS`](#rainbow_trustless_gateway_domains)
   - [`RAINBOW_DATADIR`](#rainbow_datadir)
+  - [`RAINBOW_BLOCKSTORE`](#rainbow_blockstore)
   - [`RAINBOW_GC_INTERVAL`](#rainbow_gc_interval)
   - [`RAINBOW_GC_THRESHOLD`](#rainbow_gc_threshold)
   - [`RAINBOW_IPNS_MAX_CACHE_TTL`](#rainbow_ipns_max_cache_ttl)
@@ -161,6 +162,13 @@ Default: none (`Host` is ignored and gateway at `127.0.0.1` supports both deseri
 Directory for persistent data (keys, blocks, denylists)
 
 Default: not set (uses the current directory)
+
+### `RAINBOW_BLOCKSTORE`
+
+Select the local blockstore with `--blockstore` or this environment variable. Supported values are
+`flatfs`, `pebble`, and `badger`. See [Rainbow Blockstores](./blockstores.md) for storage trade-offs.
+
+Default: `flatfs`
 
 ### `RAINBOW_GC_INTERVAL`
 
