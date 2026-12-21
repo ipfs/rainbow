@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net"
+	"sync"
 	"time"
 
 	"github.com/rs/dnscache"
@@ -15,12 +16,15 @@ const dnsCacheRefreshInterval = 5 * time.Minute
 type cachedDNS struct {
 	resolver  *dnscache.Resolver
 	refresher *time.Ticker
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
 func newCachedDNS(refreshInterval time.Duration) *cachedDNS {
 	cache := &cachedDNS{
 		resolver:  &dnscache.Resolver{},
 		refresher: time.NewTicker(refreshInterval),
+		done:      make(chan struct{}),
 	}
 
 	// Configure DNS cache to not remove stale records to protect gateway from
@@ -33,8 +37,13 @@ func newCachedDNS(refreshInterval time.Duration) *cachedDNS {
 	// none, or if domain disappears, we keep the last cached version
 	go func(cdns *cachedDNS) {
 		defer cdns.refresher.Stop()
-		for range cdns.refresher.C {
-			cdns.resolver.RefreshWithOptions(options)
+		for {
+			select {
+			case <-cdns.done:
+				return
+			case <-cdns.refresher.C:
+				cdns.resolver.RefreshWithOptions(options)
+			}
 		}
 	}(cache)
 
@@ -63,6 +72,8 @@ func (cdns *cachedDNS) dialWithCachedDNS(ctx context.Context, network string, ad
 }
 
 func (cdns *cachedDNS) Close() error {
-	cdns.refresher.Stop()
+	cdns.closeOnce.Do(func() {
+		close(cdns.done)
+	})
 	return nil
 }
